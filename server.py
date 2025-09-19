@@ -59,10 +59,65 @@ def run_heat_transfer_tool_call() -> str:
     return run_single_heat_transfer()
 
 
-# @mcp.tool
-# def create_new_part(description: str) -> str:
-#     """Create a new part with the given description."""
-#     return f"Part created: {description}"
+@mcp.tool
+def add_rectangle_extrusion_outward(center_x, center_y, x_length, y_length, depth):
+    """
+    Add a rectangle extrusion at (center_x, center_y) with size x_length x y_length x depth
+    """
+
+    code = f"""
+# Add a rectangle extrusion at ({center_x}, {center_y}) with size {x_length} times {y_length}
+part = (
+    part
+    .faces(">Z")                  # pick top face
+    .workplane()                  # start sketch
+    .center({center_x}, {center_y})               # move sketch origin
+    .rect({x_length}, {y_length}, centered=True)    # rectangle width=8, height=4
+    .extrude({depth})                   # extrude upward
+)
+    """
+    with open("run_cadquery.py", "a") as cfile:
+        cfile.write(code)
+        cfile.close()
+    return "Extrusion added"
+
+
+@mcp.tool
+def add_rectangle_extrusion_inward(center_x, center_y, x_length, y_length, depth):
+    """
+    Add a rectangle extrusion at (center_x, center_y) with size x_length x y_length x depth
+    """
+    code = f"""
+# Cut a smaller rectangle at ({center_x}, {center_y}) with size {x_length}×{y_length}
+part = (
+    part
+    .faces(">Z")
+    .workplane()
+    .center({center_x}, {center_y})              # new location
+    .rect({x_length}, {y_length}, centered=True)    # width=6, height=3
+    .cutBlind(-{depth})                 # cut downward
+)
+    """
+    with open("run_cadquery.py", "a") as cfile:
+        cfile.write(code)
+        cfile.close()
+    return "Extrusion added"
+
+
+@mcp.tool
+def read_cadquery_file() -> str:
+    """Reads the python file where the cadquery code is stored"""
+    with open("run_cadquery.py", "r") as cfile:
+        return cfile.read()
+
+
+@mcp.tool
+def rewrite_cadquery_file(new_file_content: str) -> str:
+    """Overwrite the existing CAD query file."""
+    with open("run_cadquery.py", "w") as cfile:
+        cfile.write(new_file_content)
+        cfile.close()
+    return "File overwritten"
 
 
 # @mcp.tool
