@@ -1,11 +1,13 @@
 import anthropic
 from rich import print
 from dotenv import load_dotenv
+import os
 
 load_dotenv()
 
 # Your server URL (replace with your actual URL)
-url = "https://42bef12b0d35.ngrok-free.app"
+url = os.getenv("SERVER_BASE_URL")
+VERBOSE = True
 
 client = anthropic.Anthropic()
 
@@ -25,10 +27,14 @@ def call_mcp(user_request: str):
         extra_headers={"anthropic-beta": "mcp-client-2025-04-04"},
     )
 
-    print(response.content)
+    if VERBOSE:
+        print(response.content)
+    return response.content[-1].text
 
 
 while True:
-    user_request: str = input("User request: ")
+    user_request: str = input("User: ")
+    print()
     assistant_resp = call_mcp(user_request=user_request)
     print(f"Assistant: {assistant_resp}")
+    print()
